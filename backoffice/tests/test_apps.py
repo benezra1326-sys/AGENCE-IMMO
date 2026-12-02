@@ -17,7 +17,7 @@ from app.telegram_apps import BotApps
 from app.telegram_bot import Bot
 from tests.test_backoffice import PROPRIO, FauxTelegram, config_test, msg
 
-FICHE = {"id": "kapara", "nom": "KAPARA", "etape": "cadrage", "statut": "en_cours", "avancement": 10,
+FICHE = {"id": "ziv", "nom": "ZIV", "etape": "cadrage", "statut": "en_cours", "avancement": 10,
          "resume": "Squelette en cours.", "prochaine_etape": "Découper les chantiers.", "blocages": [],
          "chantiers": [{"nom": "Squelette", "statut": "en_cours", "avancement": 30, "responsable": "apps-dev"}],
          "liens": [{"libelle": "Dépôt", "url": "https://github.com/x/y"}, {"libelle": "mauvais", "url": "javascript:alert(1)"}],
@@ -54,19 +54,29 @@ class TestFiches(unittest.TestCase):
         # aucune alerte Apps sur le canal du bot Immobilier
         self.assertEqual(self.cx.execute("SELECT COUNT(*) FROM alertes WHERE canal='telegram'").fetchone()[0], 0)
 
+    def test_app_renommee_retire_l_ancienne_fiche(self):
+        apps.enregistrer(self.cx, dict(FICHE, id="ancien", nom="Ancien nom"), "depot")
+        racine = Path(tempfile.mkdtemp())
+        (racine / "apps" / "ziv").mkdir(parents=True)
+        (racine / "apps" / "ziv" / "statut.json").write_text(json.dumps(FICHE), encoding="utf-8")
+        (racine / "apps" / "ziv" / "app.json").write_text(json.dumps({"id": "ziv", "anciens_ids": ["ancien"]}),
+                                                          encoding="utf-8")
+        apps.synchroniser(self.cx, racine)
+        self.assertEqual([a["id"] for a in apps.lister(self.cx)], ["ziv"])
+
     def test_synchronisation_locale_et_distante(self):
         racine = Path(tempfile.mkdtemp())
-        (racine / "apps" / "kapara").mkdir(parents=True)
-        (racine / "apps" / "kapara" / "statut.json").write_text(json.dumps(FICHE), encoding="utf-8")
-        (racine / "apps" / "kapara" / "app.json").write_text(
-            json.dumps({"source": {"depot": "x/KAPARA", "chemin": "status/kapara.json"}}), encoding="utf-8")
+        (racine / "apps" / "ziv").mkdir(parents=True)
+        (racine / "apps" / "ziv" / "statut.json").write_text(json.dumps(FICHE), encoding="utf-8")
+        (racine / "apps" / "ziv" / "app.json").write_text(
+            json.dumps({"source": {"depot": "x/ZIV", "chemin": "status/ziv.json"}}), encoding="utf-8")
         (racine / "apps" / "casse").mkdir()
         (racine / "apps" / "casse" / "statut.json").write_text("{", encoding="utf-8")
         distante = dict(FICHE, avancement=40, maj_le="2026-11-24T00:00:00Z")
         lus = []
         lire = lambda depot, chemin: lus.append((depot, chemin)) or json.dumps(distante)  # noqa: E731
         apps.synchroniser(self.cx, racine, lire)
-        self.assertEqual(lus, [("x/KAPARA", "status/kapara.json")])
+        self.assertEqual(lus, [("x/ZIV", "status/ziv.json")])
         self.assertEqual(apps.lister(self.cx)[0]["avancement"], 40)
         self.assertEqual(self.cx.execute("SELECT COUNT(*) FROM journal WHERE niveau='erreur'").fetchone()[0], 1)
 
@@ -85,11 +95,11 @@ class TestSeparationImmo(unittest.TestCase):
         apps.enregistrer(self.cx, FICHE, "depot")
         api = FauxTelegram()
         bot = BotApps(self.cx, self.c, api)
-        api.a_livrer = [msg(1, "/apps"), msg(2, "/app kapara"), msg(3, "/blocages"), msg(4, "Ajoute le mode sombre"),
+        api.a_livrer = [msg(1, "/apps"), msg(2, "/app ziv"), msg(3, "/blocages"), msg(4, "Ajoute le mode sombre"),
                         msg(5, "/apps", de="999")]
         bot.relever()
         t = api.textes()
-        self.assertIn("KAPARA : cadrage, 10 %", t[0])
+        self.assertIn("ZIV : cadrage, 10 %", t[0])
         self.assertIn("Prochaine étape", t[1])
         self.assertEqual(t[2], "Aucun blocage côté Apps.")
         self.assertIn("Consigne enregistrée", t[3])
@@ -120,8 +130,8 @@ class TestSeparationImmo(unittest.TestCase):
         self.c.mode_envoi = "reel"
         immo, apps_bot = FauxEnvoi(), FauxEnvoi()
         alertes.expedier(self.cx, self.c, telegram=immo, telegram_apps=apps_bot)
-        self.assertTrue(apps_bot.recus and all("Apps" in x or "KAPARA" in x for x in apps_bot.recus))
-        self.assertFalse(any("KAPARA" in x for x in immo.recus))
+        self.assertTrue(apps_bot.recus and all("Apps" in x or "ZIV" in x for x in apps_bot.recus))
+        self.assertFalse(any("ZIV" in x for x in immo.recus))
         # sans bot Apps configuré : échec noté, jamais de repli sur le bot Immobilier
         apps.enregistrer(self.cx, dict(FICHE, statut="en_pause", maj_le="2026-11-25T00:00:00Z"), "api")
         immo2 = FauxEnvoi()
@@ -158,7 +168,7 @@ class TestMigrationEtEtat(unittest.TestCase):
         c = config_test()
         apps.enregistrer(cx, FICHE, "depot")
         e = etat_complet(cx, c)
-        self.assertEqual(e["apps"][0]["nom"], "KAPARA")
+        self.assertEqual(e["apps"][0]["nom"], "ZIV")
         self.assertIn("telegram_apps", e["service"])
         reg = charger_registre()
         ids_apps = {a["id"] for a in reg["agents"] if a.get("activite") == "apps"}
@@ -166,7 +176,7 @@ class TestMigrationEtEtat(unittest.TestCase):
         racine = Path(__file__).resolve().parents[2]
         for a in ids_apps:
             self.assertTrue((racine / "apps" / "agents" / f"{a}.md").exists(), a)
-        apps.valider(json.loads((racine / "apps" / "kapara" / "statut.json").read_text(encoding="utf-8")))
+        apps.valider(json.loads((racine / "apps" / "ziv" / "statut.json").read_text(encoding="utf-8")))
 
 
 class TestPointEntreeApps(unittest.TestCase):
@@ -195,7 +205,7 @@ class TestPointEntreeApps(unittest.TestCase):
             r = urllib.request.Request(f"http://127.0.0.1:{srv.server_address[1]}/api/etat",
                                        headers={"Authorization": "Basic " + base64.b64encode(b"a:m").decode()})
             with urllib.request.urlopen(r) as rep:
-                self.assertEqual(json.loads(rep.read())["apps"][0]["id"], "kapara")
+                self.assertEqual(json.loads(rep.read())["apps"][0]["id"], "ziv")
         finally:
             srv.shutdown()
 

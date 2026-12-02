@@ -124,6 +124,14 @@ def synchroniser(cx, racine_depot, lire_distant=None):
     de apps/<id>/app.json). Une fiche illisible est signalée dans le journal, jamais ignorée en silence."""
     dossier = Path(racine_depot) / "apps"
     vus = 0
+    for f in sorted(dossier.glob("*/app.json")) if dossier.exists() else []:
+        try:  # app renommée : la fiche sous l'ancien identifiant disparaît
+            conf = json.loads(f.read_text(encoding="utf-8"))
+            for ancien in conf.get("anciens_ids") or []:
+                if ancien != conf.get("id"):
+                    cx.execute("DELETE FROM apps WHERE id=?", (ancien,))
+        except (OSError, ValueError):
+            pass  # signalée plus bas par la lecture de la source
     for f in sorted(dossier.glob("*/statut.json")) if dossier.exists() else []:
         try:
             enregistrer(cx, json.loads(f.read_text(encoding="utf-8")), "depot")

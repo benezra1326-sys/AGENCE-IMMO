@@ -1,0 +1,11 @@
+{
+  "id": "ziv",
+  "nom": "ZIV",
+  "anciens_ids": [
+    "kapara"
+  ],
+  "source": {
+    "depot": "benezra1326-sys/KAPARA",
+    "chemin": "status/ziv.json"
+  }
+}

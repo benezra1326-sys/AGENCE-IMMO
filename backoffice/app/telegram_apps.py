@@ -9,7 +9,7 @@ from .db import ecrire_reglage, journaliser, reglage
 
 AIDE = """Commandes :
 /apps – tous les projets d'apps et leur avancement
-/app kapara – le détail d'une app
+/app ziv – le détail d'une app
 /taches – tâches des agents Apps
 /blocages – ce qui bloque
 /recap – récapitulatif Apps maintenant
@@ -76,7 +76,7 @@ class BotApps:
 
     def detail(self, nom):
         if not nom.strip():
-            return "Format : /app kapara"
+            return "Format : /app ziv"
         a = apps.trouver(self.cx, nom)
         return apps.texte_app(a) if a else f"App « {nom.strip()} » introuvable. Tape /apps pour la liste."
 

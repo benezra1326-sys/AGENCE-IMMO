@@ -25,14 +25,14 @@ Chaque app a un dossier `apps/<id>/` :
 
 Le back-office lit les deux toutes les 5 minutes et garde **la fiche la plus récente** (champ `maj_le`). Il existe aussi une troisième voie, quand le serveur sera en ligne : `POST /api/apps/statut` avec l'en-tête `X-Jeton` égal à `BO_APPS_TOKEN` et la fiche en corps JSON.
 
-Pour ZIV (dépôt KAPARA), le fil qui construit l'app écrit `status/kapara.json` dans le dépôt KAPARA.
+Pour ZIV, le fil qui construit l'app écrit `status/ziv.json` dans le dépôt de l'app. Quand une app change d'identifiant, `apps/<id>/app.json` liste l'ancien dans `anciens_ids` : le back-office retire l'ancienne fiche.
 
 ### Format de la fiche d'état
 
 ```json
 {
-  "id": "kapara",
-  "nom": "KAPARA",
+  "id": "ziv",
+  "nom": "ZIV",
   "description": "Une phrase sur l'app.",
   "depot": "benezra1326-sys/KAPARA",
   "etape": "idee | benchmark | cadrage | design | developpement | tests | publication | en_ligne",
@@ -60,7 +60,7 @@ Les tâches des agents Apps suivent le format habituel (`ops/taches/<id>.json`) 
 Un second bot, distinct de @Avishay_immo_bot, pour que les informations des apps ne se mélangent pas avec l'immobilier.
 Il prévient quand une app change d'étape, de statut, d'avancement ou qu'un blocage apparaît, et envoie un récap Apps chaque matin.
 
-Commandes : `/apps`, `/app kapara`, `/taches`, `/blocages`, `/recap`. Tout autre message devient une consigne pour Léa (cheffe de projet Apps).
+Commandes : `/apps`, `/app ziv`, `/taches`, `/blocages`, `/recap`. Tout autre message devient une consigne pour Léa (cheffe de projet Apps).
 
 Mise en service :
 
