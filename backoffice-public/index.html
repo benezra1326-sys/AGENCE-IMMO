@@ -1073,6 +1073,8 @@ dialog.fiche { border-radius: 20px 20px 0 0 }
 .af-nous .af-liste { margin-top: 8px }
 .parties-autres { align-items: stretch }
 @media (max-width: 620px) { .af { flex-wrap: wrap } .af .btn { margin-left: 38px; align-self: flex-start } }
+.coulisses { margin-top: 6px } .coulisses > summary { cursor: pointer; color: var(--muted); font-weight: 600; padding: 8px 0 }
+#fiche .decision { margin: 4px 0 8px }
 </style>
 
 <div class="app">
@@ -1518,13 +1520,14 @@ Réponds à Avishay en français, tutoiement, ton sobre et professionnel, 2 à 4
     const retours = (c.retours || []).map(r => `<li>${date(r.cree_le)} · ${r.decision === "valide" ? "validé" : "modification : " + esc(r.texte)} (${esc(r.canal)})</li>`).join("");
     return {
       titre: c.titre, sous: `${FORMATS[c.format] || c.format || ""}${c.langue ? " · " + c.langue.toUpperCase() : ""}${c.bien ? " · " + c.bien : ""}`,
-      corps: `<div>${pill(c.statut)}</div>${posts.length ? `<p class="meta">Aperçu tel qu'il apparaîtra sur LinkedIn (${posts.length} posts).</p><div class="li-posts">${posts.map((x, i) => carteLinkedin(x, i, m)).join("")}</div>` : medias ? `<div class="medias">${medias}</div>` : posts.length ? `<p class="meta">Aperçu tel qu'il apparaîtra sur LinkedIn (${posts.length} posts).</p><div class="li-posts">${posts.map(carteLinkedin).join("")}</div>` : tx.length ? "" : `<p class="vide">Pas d'aperçu disponible pour ce contenu.</p>`}
+      corps: `<div>${pill(c.statut)}</div>${zoneDecision(c)}${posts.length ? `<p class="meta">Aperçu tel qu'il apparaîtra sur LinkedIn (${posts.length} posts).</p><div class="li-posts">${posts.map((x, i) => carteLinkedin(x, i, m)).join("")}</div>` : medias ? `<div class="medias">${medias}</div>` : posts.length ? `<p class="meta">Aperçu tel qu'il apparaîtra sur LinkedIn (${posts.length} posts).</p><div class="li-posts">${posts.map(carteLinkedin).join("")}</div>` : tx.length ? "" : `<p class="vide">Pas d'aperçu disponible pour ce contenu.</p>`}
         ${tx.map((x, i) => `<details ${i === 0 && !posts.length ? "open" : ""}><summary>${esc(x.titre)}</summary><pre class="texte-brut">${esc(x.texte)}</pre></details>`).join("")}
-        ${t ? bloc("Préparé par", ouvre("agent", t.agent, `${agent(t.agent) ? avatar(agent(t.agent)) : ""}<span class="txt"><h3>${esc(nomAgent(t.agent))}</h3><span class="meta">Voir la tâche et le compte rendu ci-dessous</span></span>${CHEVRON}`, "rangee") + ouvre("tache", t.id, `<span class="txt"><h3>${esc(t.titre)}</h3><span class="meta">${date(t.maj_le)}</span></span>${pill(t.statut)}${CHEVRON}`, "rangee")) : ""}
         ${bloc("Date prévue", (() => { const p = pubs().filter(x => x.contenu === c.id); return p.length ? `<div class="liste">${p.map(x => `<div class="rangee"><span class="txt"><h3>${esc(jourLong(x.quand))} · ${esc(heureDe(x.quand))}</h3><span class="meta">${(x.reseaux || []).map(r => esc(RESEAUX[r] || r)).join(" · ")}</span></span>${pill(x.statut || "propose")}</div>`).join("")}</div>` : `<p class="note">${jour(c.date_prevue)}</p>`; })())}
-        ${blocAvis(c)}
         ${retours ? bloc("Historique des décisions", `<ul class="histo">${retours}</ul>`) : ""}
-        ${zoneDecision(c)}`
+        <details class="coulisses"><summary>Coulisses : qui l'a préparé, relectures</summary>
+        ${t ? bloc("Préparé par", ouvre("agent", t.agent, `${agent(t.agent) ? avatar(agent(t.agent)) : ""}<span class="txt"><h3>${esc(nomAgent(t.agent))}</h3><span class="meta">Voir la tâche et le compte rendu ci-dessous</span></span>${CHEVRON}`, "rangee") + ouvre("tache", t.id, `<span class="txt"><h3>${esc(t.titre)}</h3><span class="meta">${date(t.maj_le)}</span></span>${pill(t.statut)}${CHEVRON}`, "rangee")) : ""}
+        ${blocAvis(c)}
+        </details>`
     };
   }
   function blocAvis(c) {
@@ -1539,8 +1542,11 @@ Réponds à Avishay en français, tutoiement, ton sobre et professionnel, 2 à 4
     return bloc("Double contrôle", l.map(([k, a]) => un(k, a)).join("") + `<p class="meta">Ce sont des avis : la décision reste la tienne.</p>`);
   }
   function zoneDecision(c) {
-    if (!(c.statut === "a_valider" || c.statut === "modification_demandee")) return "";
     const off = actif() ? "" : "disabled";
+    if (!(c.statut === "a_valider" || c.statut === "modification_demandee")) return `<div class="decision">
+      <label class="meta" for="modif-texte"><b>Une modification ?</b> Dis ce qu'il faut changer, à la voix ou par écrit : l'équipe la reçoit tout de suite.</label><textarea id="modif-texte" placeholder="Par exemple : je le veux en français" ${off}></textarea>
+      <div class="actions">${actif() ? boutonMicro("modif-texte") : ""}<button class="btn principal" data-envoyer="${esc(c.id)}" ${off}>Envoyer la demande</button></div><span class="meta provisoire" id="modif-texte-provisoire" hidden></span>
+      ${actif() ? "" : `<span class="meta">Le bouton s'active quand la page est ouverte depuis ton compte Claude.</span>`}</div>`;
     if (c.statut === "modification_demandee") {
       const d = DECISIONS[c.id] || {};
       return `<div class="decision">${bloc("Ta demande de modification", `<p class="note">${esc(d.texte || "")}</p><p class="note">${ligneSuivi(suiviImmo(c))}</p><p class="note meta">Le contenu revient dans « À valider » avec la nouvelle version.</p>`)}
@@ -1550,7 +1556,7 @@ Réponds à Avishay en français, tutoiement, ton sobre et professionnel, 2 à 4
       <div class="actions"><button class="btn principal" data-envoyer="${esc(c.id)}">Envoyer</button></div></div></div>`;
     }
     return `<div class="decision">${actif() ? "" : `<span class="meta">Les boutons s'activent quand la page est ouverte depuis ton compte Claude.</span>`}
-      <div class="actions"><button class="btn" data-ouvrir-modif ${off}>Demander une modification</button><button class="btn principal" data-valider="${esc(c.id)}" ${off}>Valider</button></div>
+      <div class="actions"><button class="btn principal" data-valider="${esc(c.id)}" ${off}>Valider</button><button class="btn" data-ouvrir-modif ${off}>Demander une modification</button></div>
       <div id="form-modif" hidden><label class="meta" for="modif-texte">Ce qu'il faut changer (à la voix ou par écrit)</label><textarea id="modif-texte" placeholder="Parle ou écris ici"></textarea>
       <div class="actions">${boutonMicro("modif-texte")}</div><span class="meta provisoire" id="modif-texte-provisoire" hidden></span>
       <div class="actions"><button class="btn principal" data-envoyer="${esc(c.id)}">Envoyer la demande</button></div></div></div>`;
@@ -1917,6 +1923,10 @@ Réponds à Avishay en français, tutoiement, ton sobre et professionnel, 2 à 4
       titre: x.titre, sous: `${x.format} · ${ACTS[x.activite]}`,
       corps: `<div class="actions">${pill(x.statut)}${act(x.activite)}${plats(x.plateformes)}<span class="src">${esc(x.type)}</span></div>
         ${x.mini ? `<div class="medias"><figure><img src="${esc(x.mini)}" alt="" style="max-height:44dvh"></figure></div>` : ""}
+        ${x.genre === "contenu" && x.c ? zoneDecision(x.c) : ""}
+        ${dec && dec.note_equipe ? bloc("Réponse de l'équipe à ton dernier retour", `<p class="note">${esc(dec.note_equipe)}</p>`) : ""}
+        ${bloc("Résultats", resultats)}
+        <details class="coulisses"><summary>Détails de la fiche</summary>
         ${bloc("Fiche", `<dl class="kv">${kv("Projet / bien", esc(x.projet))}${kv("Plateformes", esc(x.plateformes.map(k => PLAT[k] || k).join(", ")))}${kv("Comptes", esc(x.comptes.join(", ")))}${kv("Format", esc(x.format))}${kv("Langue", esc((x.langue || "?").toUpperCase()))}
           ${kv("Audience ciblée", nd(x.type === "organique" ? "organique : abonnés et découverte" : "non renseignée"))}${kv("Zone", esc("Marbella et ses alentours, jusqu'à Estepona"))}
           ${kv("Budget prévu / dépensé", x.type === "organique" ? "aucun (organique)" : nd())}${kv("Appel à l'action", x.cta ? esc(x.cta) : nd("aucun repéré"))}
@@ -1925,10 +1935,9 @@ Réponds à Avishay en français, tutoiement, ton sobre et professionnel, 2 à 4
           ${kv("Agent responsable", x.agent ? esc(nomAgent(x.agent)) : x.genre === "ig" ? "publié par toi" : nd("—"))}
           ${kv("Créé le", x.cree ? date(x.cree) : nd("—"))}${kv("Validé le", x.valide ? date(x.valide) : nd("pas encore"))}${kv("Publié le", x.publie ? date(x.publie) : x.prevu ? "prévu le " + esc(jourLong(x.prevu)) : nd("pas encore"))}</dl>`)}
         ${bloc("Tags", x.hashtags.length ? `<div class="tags-nuage">${x.hashtags.map(h => `<a class="tag" href="#tags" data-tagq="${esc(h)}">${esc(h)}</a>`).join("")}</div>` : `<p class="note meta">Aucun hashtag dans le texte.</p>`)}
-        ${bloc("Résultats", resultats)}
         ${x.genre === "contenu" ? bloc("Audits", audits.length ? `<div class="liste">${audits.map(([k, a]) => ouvre("audit", x.c.id + "|" + k, `<span class="txt"><h3>${esc(AUDITEURS[k] || k)}</h3><span class="meta">${date(a.quand)} · ${esc(String(a.note ?? "?"))}/10</span></span>${pill(statutAudit(a))}${CHEVRON}`, "rangee")).join("")}</div>` : `<p class="note meta">${x.statut === "a_valider" ? "Aucun audit enregistré pour cette version." : "Pas d'audit enregistré."}</p>`) : ""}
-        ${dec && dec.note_equipe ? bloc("Réponse de l'équipe à ton dernier retour", `<p class="note">${esc(dec.note_equipe)}</p>`) : ""}
-        ${x.genre === "contenu" ? `<div class="actions"><button class="btn principal" data-fiche="contenu" data-id="${esc(x.c.id)}">Voir l'aperçu complet et décider</button></div>` : `<div class="actions"><a class="btn principal" href="${esc(p.lien)}" target="_blank" rel="noopener noreferrer">Ouvrir sur Instagram</a></div>`}`
+        </details>
+        ${x.genre === "contenu" ? `<div class="actions"><button class="btn" data-fiche="contenu" data-id="${esc(x.c.id)}">Voir l'aperçu complet</button></div>` : `<div class="actions"><a class="btn principal" href="${esc(p.lien)}" target="_blank" rel="noopener noreferrer">Ouvrir sur Instagram</a></div>`}`
     };
   }
   async function exporterRegistre() {
@@ -3067,7 +3076,7 @@ Réponds à Avishay en français, tutoiement, ton sobre et professionnel, 2 à 4
     Object.entries(gardes).forEach(([k, v]) => { const t = document.getElementById(k); if (t) { t.value = v; if (t.matches("[data-consigne]")) majProposition(k); } });
     const n = aValider().length, b = document.getElementById("badge-valider");
     b.hidden = !n; b.textContent = n;
-    document.getElementById("genere").textContent = "Copie du " + "03/12 18:54" + " · copie publique";
+    document.getElementById("genere").textContent = "Copie du " + "04/12 11:22" + " · copie publique";
     const eb = document.getElementById("etat-base");
     eb.className = "etat-base" + (actif() ? " ok" : "");
     eb.textContent = !STATIQUE ? "serveur" : DB && PEUT_ECRIRE ? "décisions en direct" : "lecture seule";
