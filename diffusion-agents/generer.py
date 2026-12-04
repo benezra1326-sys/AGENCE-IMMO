@@ -45,7 +45,7 @@ MENTION_REVENTE = (
 COLONNES_BIENS = [
     "Statut", "Réf", "Type", "Neuf ou revente", "Zone", "Prix (€)", "Prix max (€)", "Chambres",
     "Salles de bain", "Construit (m²)", "Terrasse (m²)", "Terrain (m²)", "Points forts (séparés par ;)",
-    "Dossier photos", "Photos choisies (3, séparées par ;)", "Ajouté le", "Envoyé le",
+    "Dossier photos", "Photos choisies (1re = couverture, séparées par ;)", "Ajouté le", "Envoyé le",
 ]
 COLONNES_AGENTS = [
     "Nom", "Agence", "Ville", "Pays", "WhatsApp (+indicatif)", "Langue (FR/EN/ES)",
@@ -115,13 +115,13 @@ def choisir_photos(bien, base: Path) -> list[Path]:
         dossier = base / dossier
     if not dossier.is_dir():
         sys.exit(f"{bien['Réf']} : dossier photos introuvable ({dossier})")
-    choisies = [s.strip() for s in str(bien.get("Photos choisies (3, séparées par ;)") or "").split(";") if s.strip()]
+    choisies = [s.strip() for s in str(bien.get("Photos choisies (1re = couverture, séparées par ;)") or "").split(";") if s.strip()]
     photos = [dossier / n for n in choisies] if choisies else sorted(
         p for p in dossier.iterdir() if p.suffix.lower() in PHOTOS_EXT)
     photos = [p for p in photos if p.is_file()]
-    if len(photos) < 3:
-        sys.exit(f"{bien['Réf']} : il faut au moins 3 photos (trouvées : {len(photos)})")
-    return photos[:3]
+    if len(photos) < 4:
+        sys.exit(f"{bien['Réf']} : il faut au moins 4 photos (trouvées : {len(photos)})")
+    return photos[:10]
 
 
 def plage(a, b, suffixe=""):
@@ -152,7 +152,27 @@ def construire(bien, base: Path, sortie: Path) -> dict:
     ]:
         if valeur:
             chiffres.append(f"<div><b>{html.escape(valeur)}</b><span>{label}</span></div>")
-    points = [p.strip() for p in str(bien["Points forts (séparés par ;)"] or "").split(";") if p.strip()][:5]
+    chiffres = chiffres[:5]
+    points = [p.strip() for p in str(bien["Points forts (séparés par ;)"] or "").split(";") if p.strip()][:6]
+    if len(points) % 2:
+        points = points[:-1] if len(points) > 1 else points
+    zone = str(bien["Zone"]).strip()
+    zone1, _, zone2 = zone.partition(",")
+    type_en = TYPES_EN.get(type_saisi, type_saisi.title())
+    sous_titre = " · ".join(x for x in [zone2.strip(), type_en] if x)
+    galerie = photos[4:10]
+    page_galerie = ""
+    if len(galerie) >= 2:
+        cases = []
+        for i, ph in enumerate(galerie):
+            large = " large" if (i == 0 and len(galerie) % 2 == 1) else ""
+            cases.append(f'<div class="ph{large}" style="background-image:url(\'{ph.as_uri()}\')"></div>')
+        page_galerie = (
+            '<div class="page"><div class="entete-galerie"><h3>' + html.escape(zone1.strip()) +
+            '</h3><span>LEVY &amp; GOLDMAN</span></div><div class="galerie">' + "".join(cases) +
+            '</div><div class="pied"><div class="marque">LEVY &amp; GOLDMAN<small>MARBELLA</small></div>'
+            '<div class="contact"><b>Avishay Benazra · +34 647 142 274</b><br>avi@levygoldman.com · '
+            '@avishay.marbella</div></div></div>')
 
     prix_min, prix_max = bien["Prix (€)"], bien["Prix max (€)"]
     if prix_max not in (None, ""):
@@ -162,9 +182,10 @@ def construire(bien, base: Path, sortie: Path) -> dict:
 
     valeurs = {
         "photo1": photos[0].as_uri(), "photo2": photos[1].as_uri(), "photo3": photos[2].as_uri(),
-        "etiquette": "New build · Exclusive to partners" if neuf else "New listing · Exclusive to partners",
-        "zone": html.escape(str(bien["Zone"])),
-        "type_bien": html.escape(TYPES_EN.get(type_saisi, type_saisi.title())),
+        "photo4": photos[3].as_uri(),
+        "etiquette": "New build · For partner agents" if neuf else "New listing · For partner agents",
+        "zone_ligne1": html.escape(zone1.strip()), "zone_ligne2": html.escape(sous_titre),
+        "page_galerie": page_galerie,
         "nb_chiffres": str(max(len(chiffres), 1)),
         "chiffres": "".join(chiffres),
         "points": "".join(f"<li>{html.escape(p)}</li>" for p in points),

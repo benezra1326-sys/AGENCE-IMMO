@@ -6,60 +6,83 @@
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 210mm; height: 297mm; background: #fff; }
-  body { font-family: 'Montserrat', sans-serif; color: #15171b; }
-  .page { width: 210mm; height: 297mm; display: flex; flex-direction: column; }
-  .hero { height: 128mm; background: center/cover no-repeat url('$photo1'); position: relative; }
+  :root { --encre: #0e0f12; --ivoire: #f6f3ee; --sable: #b89b6a; --gris: #8b877f; }
+  html, body { background: var(--ivoire); }
+  body { font-family: 'Montserrat', sans-serif; color: var(--encre); }
+  .page { width: 210mm; height: 297mm; display: flex; flex-direction: column; overflow: hidden; background: var(--ivoire); page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .ph { background: center/cover no-repeat; }
+
+  /* Couverture */
+  .hero { height: 142mm; position: relative; }
   .hero::after { content: ''; position: absolute; inset: 0;
-    background: linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,0) 35%, rgba(0,0,0,0) 65%, rgba(0,0,0,.45)); }
-  .hero .tag { position: absolute; top: 9mm; left: 12mm; z-index: 1; color: #fff;
-    font-size: 8.5pt; letter-spacing: .32em; text-transform: uppercase; font-weight: 500; }
-  .hero .zone { position: absolute; bottom: 9mm; left: 12mm; right: 12mm; z-index: 1; color: #fff;
-    text-shadow: 0 1px 8px rgba(0,0,0,.35); }
-  .hero .zone h1 { font-size: 23pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-  .hero .zone p { font-size: 10pt; letter-spacing: .22em; text-transform: uppercase; font-weight: 400; margin-top: 2mm; }
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; height: 52mm; margin-top: 2mm; }
-  .duo div { background: center/cover no-repeat; }
-  .body { flex: 1; padding: 8mm 12mm 0; display: flex; flex-direction: column; }
-  .chiffres { display: grid; grid-template-columns: repeat($nb_chiffres, 1fr); border-top: .3mm solid #15171b; border-bottom: .3mm solid #d8d4cc; }
-  .chiffres div { padding: 4mm 0 3.5mm; text-align: center; }
-  .chiffres b { display: block; font-size: 15pt; font-weight: 500; }
-  .chiffres span { font-size: 6.8pt; letter-spacing: .2em; text-transform: uppercase; color: #6b6b6b; }
-  .bas { display: grid; grid-template-columns: 1.25fr 1fr; gap: 9mm; margin-top: 6mm; }
-  .points { list-style: none; }
-  .points li { font-size: 8.6pt; letter-spacing: .06em; padding: 1.6mm 0; border-bottom: .2mm solid #ece9e3; text-transform: uppercase; }
-  .prix { text-align: right; align-self: center; }
-  .prix span { font-size: 7pt; letter-spacing: .26em; text-transform: uppercase; color: #6b6b6b; }
-  .prix b { display: block; font-size: 22pt; font-weight: 500; margin-top: 1.5mm; }
-  .prix i { display: block; font-style: normal; font-size: 7.5pt; letter-spacing: .14em; color: #6b6b6b; margin-top: 1.5mm; text-transform: uppercase; }
-  .ref { font-size: 7pt; letter-spacing: .2em; color: #6b6b6b; margin-top: 3mm; text-transform: uppercase; }
-  .pied { margin-top: auto; background: #0c0d10; color: #fff; padding: 6mm 12mm; display: flex; align-items: center; justify-content: space-between; }
-  .marque { font-family: 'Cormorant Garamond', serif; font-size: 17pt; letter-spacing: .32em; }
-  .contact { text-align: right; font-size: 8pt; line-height: 1.6; color: #b9b9b9; }
-  .contact b { color: #fff; font-weight: 600; font-size: 9.5pt; letter-spacing: .04em; }
-  .legal { font-size: 5.6pt; color: #8a8a8a; line-height: 1.45; padding: 3mm 12mm 4mm; }
+    background: linear-gradient(to bottom, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 40%, rgba(0,0,0,.55) 68%, rgba(0,0,0,.82) 100%); }
+  .hero > * { position: absolute; z-index: 1; color: #fff; }
+  .sur-titre { top: 11mm; left: 14mm; font-size: 7.6pt; letter-spacing: .42em; text-transform: uppercase; font-weight: 500; }
+  .marque-haut { top: 10mm; right: 14mm; font-family: 'Cormorant Garamond', serif; font-size: 11pt; letter-spacing: .34em; }
+  .titre { left: 14mm; bottom: 13mm; }
+  .titre h1 { font-size: 30pt; font-weight: 300; letter-spacing: .16em; text-transform: uppercase; line-height: 1.05; }
+  .titre p { margin-top: 3.5mm; font-size: 8.2pt; letter-spacing: .36em; text-transform: uppercase; font-weight: 500; opacity: .92; }
+  .prix-hero { right: 14mm; bottom: 13mm; text-align: right; }
+  .prix-hero span { display: block; font-size: 7.4pt; letter-spacing: .38em; text-transform: uppercase; font-weight: 500; }
+  .prix-hero b { display: block; font-size: 21pt; font-weight: 400; letter-spacing: .04em; margin-top: 1.5mm; }
+
+  .mosaique { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.6mm; height: 74mm; margin-top: 1.6mm; }
+  .mosaique .grand { grid-row: 1 / 3; }
+
+  .bande { background: var(--encre); color: #fff; display: grid; grid-template-columns: repeat($nb_chiffres, 1fr); margin-top: 1.6mm; }
+  .bande div { padding: 5.2mm 2mm 4.6mm; text-align: center; position: relative; }
+  .bande div + div::before { content: ''; position: absolute; left: 0; top: 30%; bottom: 30%; width: .2mm; background: rgba(255,255,255,.22); }
+  .bande b { display: block; font-size: 13.5pt; font-weight: 400; letter-spacing: .04em; }
+  .bande span { display: block; margin-top: 1.4mm; font-size: 6.3pt; letter-spacing: .3em; text-transform: uppercase; color: var(--sable); }
+
+  .texte { flex: 1; padding: 7mm 14mm 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; align-content: start; }
+  .texte h2 { grid-column: 1 / 3; font-size: 7pt; letter-spacing: .42em; text-transform: uppercase; color: var(--gris); font-weight: 500; display: flex; align-items: center; gap: 4mm; margin-bottom: 3mm; }
+  .texte h2::after { content: ''; flex: 1; height: .2mm; background: var(--sable); opacity: .6; }
+  .texte li { list-style: none; font-size: 8.4pt; letter-spacing: .08em; padding: 1.9mm 0; border-bottom: .2mm solid #e4dfd6; }
+  .texte li::before { content: ''; display: inline-block; width: 1.3mm; height: 1.3mm; background: var(--sable); transform: rotate(45deg); margin: 0 3mm .4mm 0; }
+
+  .legal { font-size: 5.4pt; color: var(--gris); line-height: 1.5; padding: 3mm 14mm 3.5mm; }
+  .pied { background: var(--encre); color: #fff; padding: 5.5mm 14mm; display: flex; align-items: center; justify-content: space-between; }
+  .marque { font-family: 'Cormorant Garamond', serif; font-size: 16pt; letter-spacing: .34em; }
+  .marque small { display: block; font-family: 'Montserrat', sans-serif; font-size: 5.8pt; letter-spacing: .4em; color: var(--sable); margin-top: 1mm; }
+  .contact { text-align: right; font-size: 7.6pt; line-height: 1.7; color: #b9b6b0; letter-spacing: .04em; }
+  .contact b { color: #fff; font-weight: 600; font-size: 9pt; }
+  .ref { margin-top: 4mm; font-size: 6.4pt; letter-spacing: .3em; color: var(--gris); text-transform: uppercase; padding: 0 14mm; }
+
+  /* Page photos */
+  .galerie { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 1.6mm; padding: 0; }
+  .galerie .large { grid-column: 1 / 3; }
+  .entete-galerie { display: flex; justify-content: space-between; align-items: baseline; padding: 8mm 14mm 6mm; }
+  .entete-galerie h3 { font-size: 9pt; font-weight: 400; letter-spacing: .36em; text-transform: uppercase; }
+  .entete-galerie span { font-family: 'Cormorant Garamond', serif; font-size: 11pt; letter-spacing: .34em; }
 </style>
 </head>
 <body>
 <div class="page">
-  <div class="hero">
-    <div class="tag">$etiquette</div>
-    <div class="zone"><h1>$zone</h1><p>$type_bien</p></div>
+  <div class="hero ph" style="background-image:url('$photo1')">
+    <div class="sur-titre">$etiquette</div>
+    <div class="marque-haut">LEVY &amp; GOLDMAN</div>
+    <div class="titre"><h1>$zone_ligne1</h1><p>$zone_ligne2</p></div>
+    <div class="prix-hero"><span>$prix_label</span><b>$prix</b></div>
   </div>
-  <div class="duo"><div style="background-image:url('$photo2')"></div><div style="background-image:url('$photo3')"></div></div>
-  <div class="body">
-    <div class="chiffres">$chiffres</div>
-    <div class="bas">
-      <ul class="points">$points</ul>
-      <div class="prix"><span>$prix_label</span><b>$prix</b><i>$prix_note</i></div>
-    </div>
-    <div class="ref">Ref. $ref</div>
+  <div class="mosaique">
+    <div class="grand ph" style="background-image:url('$photo2')"></div>
+    <div class="ph" style="background-image:url('$photo3')"></div>
+    <div class="ph" style="background-image:url('$photo4')"></div>
   </div>
+  <div class="bande">$chiffres</div>
+  <div class="texte">
+    <h2>Highlights</h2>
+    $points
+  </div>
+  <div class="ref">Ref. $ref</div>
   <div class="legal">$mention</div>
   <div class="pied">
-    <div class="marque">LEVY &amp; GOLDMAN</div>
+    <div class="marque">LEVY &amp; GOLDMAN<small>MARBELLA</small></div>
     <div class="contact"><b>Avishay Benazra · +34 647 142 274</b><br>avi@levygoldman.com · @avishay.marbella</div>
   </div>
 </div>
+$page_galerie
 </body>
 </html>

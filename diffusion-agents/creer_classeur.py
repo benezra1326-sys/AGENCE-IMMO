@@ -38,8 +38,8 @@ ws.title = "Biens"
 feuille(ws, COLONNES_BIENS, [[
     "Nouveau", "AB-0002", "Résidence neuve", "Neuf", "New Golden Mile, Estepona", 745000, 1595000, "2–3",
     "2–3", "149–399", None, None,
-    "Three pools; Spa and gym; 24h security; 27,000 m² tropical gardens; Resort services",
-    a.dossier_photos_ab0002, "exteriors-cam03-12142021.jpg; terrace-pool-12162021.jpg; living-09252018.jpg",
+    "Three swimming pools; Indoor spa and gym; 24-hour security; 27,000 m² of tropical gardens; Resort-style services",
+    a.dossier_photos_ab0002, "exteriors-cam01-12142021.jpg; terrace-top-12162021.jpg; bedroom-01.jpg; cam03-05042021.jpg; exteriors-cam03-12142021.jpg; kitchen-living-01242019.jpg; terrace-pool-12162021.jpg; bathroom-02-gray-12212021.jpg; exteriors-cam02-12162021.jpg",
     "2026-11-12", None,
 ]])
 dv = DataValidation(type="list", formula1='"Nouveau,À valider,Envoyé,Retiré"', allow_blank=True)
