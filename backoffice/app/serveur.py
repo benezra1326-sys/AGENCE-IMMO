@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import apps, leads, pilotage, taches
+from . import apps, leads, pilotage, taches, file_commerciale
 from .config import RACINE_BACKOFFICE
 from .registre import etat_complet
 
@@ -75,6 +75,9 @@ def fabrique(cx, config):
             if chemin == "/api/etat":
                 with VERROU:
                     return self._json(200, etat_complet(cx, config))
+            if chemin == "/api/file-commerciale":
+                with VERROU:
+                    return self._json(200, {"prospects": file_commerciale.priorites(cx)})
             if chemin.startswith("/fichiers/"):
                 rel = Path(unquote(chemin[len("/fichiers/"):]))
                 base = Path(config.racine_depot).resolve()
