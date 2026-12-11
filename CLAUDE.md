@@ -9,10 +9,10 @@ Email professionnel : avi@levygoldman.com.
 But : générer des leads qualifiés et de la notoriété sur de beaux biens **dès 500 000 €, sans plafond** (villas, appartements, programmes neufs, terrains, hôtels, off-market). Le luxe porte la notoriété ; les budgets plus accessibles sont accueillis.
 Zone : Cabopino → Marbella → Nueva Andalucía → Benahavís → Estepona → Casares ; Madrid, Barcelone, Ibiza via agences partenaires.
 
-## Langues (règle permanente validée par Avishay le 11/12/2026 : anglais puis français)
+## Langues (règle permanente d'Avishay du 11/12/2026 : le français d'abord, partout)
 - Voir skill **strategie-langues** : à appliquer d'office, sans redemander à Avishay pour les choix éditoriaux mineurs.
-- Instagram et Facebook : anglais d'abord (Reels de biens mardi et samedi) ; version française de chaque création importante ; contenu utile acheteur en français le jeudi. Une seule langue par vidéo.
-- Espagnol : Idealista, vendeurs, Facebook vendeurs, interlocuteurs hispanophones ; pas sur Instagram pendant le sprint.
+- Toutes les créations : version française principale (voix, textes, sous-titres, légende), publiée et montrée en premier ; anglais et espagnol en plus. Une seule langue par vidéo.
+- Espagnol : Idealista, vendeurs, Facebook vendeurs, interlocuteurs hispanophones.
 - Aucun contenu en arabe ni en darija (Avishay parle arabe, mais on ne publie pas en arabe).
 - Les agents répondent aux interlocuteurs dans leur langue.
 - Tout ce qui remonte à Avishay est synthétisé en **français**.
