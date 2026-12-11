@@ -9,12 +9,14 @@ Email professionnel : avi@levygoldman.com.
 But : générer des leads qualifiés et de la notoriété sur de beaux biens **dès 500 000 €, sans plafond** (villas, appartements, programmes neufs, terrains, hôtels, off-market). Le luxe porte la notoriété ; les budgets plus accessibles sont accueillis.
 Zone : Cabopino → Marbella → Nueva Andalucía → Benahavís → Estepona → Casares ; Madrid, Barcelone, Ibiza via agences partenaires.
 
-## Langues (choix d'Avishay, 9 novembre 2026)
-- Publications : **anglais en langue principale** au lancement ; français et espagnol en déclinaisons.
+## Langues (règle permanente validée par Avishay le 11/12/2026 : anglais puis français)
+- Voir skill **strategie-langues** : à appliquer d'office, sans redemander à Avishay pour les choix éditoriaux mineurs.
+- Instagram et Facebook : anglais d'abord (Reels de biens mardi et samedi) ; version française de chaque création importante ; contenu utile acheteur en français le jeudi. Une seule langue par vidéo.
+- Espagnol : Idealista, vendeurs, Facebook vendeurs, interlocuteurs hispanophones ; pas sur Instagram pendant le sprint.
 - Aucun contenu en arabe ni en darija (Avishay parle arabe, mais on ne publie pas en arabe).
-- Les agents répondent aux interlocuteurs dans leur langue quand l'outil le fait correctement.
+- Les agents répondent aux interlocuteurs dans leur langue.
 - Tout ce qui remonte à Avishay est synthétisé en **français**.
-- Voix : Avishay enregistre en français ; voix clonée pour l'anglais et l'espagnol quand l'outil sera validé (rendu, droits, automatisation). La voix ne bloque jamais un montage : version musique + textes d'abord.
+- Voix : clone ElevenLabs « AVISHAY VOICE », moteur eleven_v4 (choix du 10/12/2026). Une génération par texte validé, pour économiser les crédits. La voix ne bloque jamais un montage.
 
 ## Ton
 Premium, naturel, précis. Aucun humour. Voir skill ton-marque.
