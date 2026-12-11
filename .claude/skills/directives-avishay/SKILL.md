@@ -14,7 +14,7 @@ Chaque nouveau retour d'Avishay (back-office, Telegram, fil) qui exprime un goû
 - Biens à partir de 500 000 €, pas de plafond.
 - Le prix (« From €… ») EST affiché sur les contenus de biens et programmes, une fois confirmé par Avishay : ne pas conseiller de le retirer.
 - Aucun chiffre ni loi sans source. Aucune promesse de rendement, de financement ou de licence touristique. Pas l'offre « frais d'avocat offerts ».
-- Jamais de % de commission en public. Langues : français (sa voix), puis anglais et espagnol. Pas d'arabe.
+- Jamais de % de commission en public. Langues : voir skill strategie-langues (anglais puis français, validé le 11/12/2026). Pas d'arabe.
 - Ton premium et sobre, sans humour. Insister sur l'accompagnement complet et le « nous ». Pas de « avec moi tout est plus simple ».
 
 ## Textes
